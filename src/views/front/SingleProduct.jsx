@@ -1,7 +1,7 @@
 import axios from "axios";
 import { useEffect, useRef, useState } from "react";
 import { useParams } from "react-router-dom";
-// import * as bootstrap from "bootstrap";
+import { InfinitySpin, RotatingLines } from "react-loader-spinner";
 
 const API_BASE = import.meta.env.VITE_API_BASE;
 const API_PATH = import.meta.env.VITE_API_PATH;
@@ -10,6 +10,8 @@ function SingleProduct() {
   const { id } = useParams();
   const [product, setProduct] = useState(null);
   const modalRef = useRef(null);
+
+  const [loadingCartId, setLoadingCartId] = useState(null);
 
   useEffect(() => {
     if (!id) return;
@@ -28,7 +30,7 @@ function SingleProduct() {
     fetchSingleProduct();
   }, [id]);
   if (!product) {
-    return <p>載入中...</p>;
+    return <InfinitySpin width="200" color="#ADD8E6" />;
   }
   const {
     category,
@@ -41,6 +43,7 @@ function SingleProduct() {
   } = product;
   const addCart = async (id, qty = 1) => {
     try {
+      setLoadingCartId(id);
       const data = {
         product_id: id,
         qty,
@@ -53,12 +56,14 @@ function SingleProduct() {
       // 過1秒再hide
     } catch (error) {
       console.error(error.response);
+    } finally {
+      setLoadingCartId(null);
     }
   };
 
   return (
     <>
-      <div className="card" key={id}>
+      <div className="card">
         <img src={imageUrl} className="card-img" alt={title} />
         <div className="card-body">
           <h5 className="card-title">
@@ -75,8 +80,23 @@ function SingleProduct() {
             特價：<span className="fw-bold">{price}</span>
           </li>
         </ul>
-        <button className="btn btn-primary" onClick={() => addCart(id)}>
-          加入購物車
+        <button
+          className="btn btn-primary d-flex align-items-center justify-content-center"
+          onClick={() => addCart(id)}
+          disabled={loadingCartId === product.id}
+        >
+          {loadingCartId === product.id ? (
+            <RotatingLines
+              strokeColor="#fff"
+              strokeWidth="5"
+              width="20"
+              height="20"
+              visible={true}
+              color="gray"
+            />
+          ) : (
+            "加入購物車"
+          )}
         </button>
       </div>
       <div className="modal fade" tabIndex="-1" ref={modalRef}>

@@ -3,7 +3,7 @@ import { Outlet, Link } from "react-router";
 function FrontendLayout() {
   return (
     <>
-      <header>
+      <header className="mb-4">
         <nav className="navbar navbar-expand-lg bg-body-tertiary">
           <div className="container-fluid">
             <Link className="navbar-brand" to="/">
@@ -21,6 +21,11 @@ function FrontendLayout() {
                 </Link>
               </li>
             </ul>
+            <div>
+              <Link className="nav-link" to="login">
+                登入
+              </Link>
+            </div>
           </div>
         </nav>
       </header>
